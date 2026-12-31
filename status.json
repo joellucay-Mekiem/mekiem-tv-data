@@ -1,75 +1,75 @@
 {
-  "updated_at_utc": "2026-12-31T03:29:57Z",
-  "mode": "local_cl",
-  "total_checked": 1493,
-  "kept_total": 1166,
+  "updated_at_utc": "2026-12-31T12:46:31Z",
+  "mode": "ci",
+  "total_checked": 1496,
+  "kept_total": 1191,
   "counts": {
-    "OK": 1166,
-    "GEO_403": 94,
-    "NOT_FOUND": 86,
-    "TIMEOUT": 34,
-    "INVALID_HLS": 1,
-    "ERROR": 112
+    "OK": 1151,
+    "GEO_403": 108,
+    "NOT_FOUND": 82,
+    "TIMEOUT": 33,
+    "INVALID_HLS": 3,
+    "ERROR": 119
   },
   "sources": {
     "free_tv_chile": {
       "raw": 26,
       "filtered": 26,
       "queued": 26,
-      "ok": 18,
-      "geo_kept": 0,
-      "failed": 8
+      "ok": 13,
+      "geo_kept": 9,
+      "failed": 4
     },
     "orieus_chile": {
       "raw": 23,
       "filtered": 23,
       "queued": 19,
-      "ok": 15,
-      "geo_kept": 0,
-      "failed": 4
+      "ok": 12,
+      "geo_kept": 4,
+      "failed": 3
     },
     "iptv_org_cl": {
       "raw": 224,
       "filtered": 224,
       "queued": 214,
-      "ok": 175,
-      "geo_kept": 0,
-      "failed": 39
+      "ok": 174,
+      "geo_kept": 10,
+      "failed": 30
     },
     "m3u_cl": {
       "raw": 373,
       "filtered": 373,
       "queued": 251,
-      "ok": 210,
-      "geo_kept": 0,
-      "failed": 41
+      "ok": 198,
+      "geo_kept": 17,
+      "failed": 36
     },
     "alplox_json_teles": {
       "raw": 253,
       "filtered": 213,
       "queued": 107,
-      "ok": 89,
+      "ok": 87,
       "geo_kept": 0,
-      "failed": 18
+      "failed": 20
     },
     "tdtchannels": {
       "raw": 566,
       "filtered": 566,
       "queued": 559,
-      "ok": 459,
+      "ok": 462,
       "geo_kept": 0,
-      "failed": 100
+      "failed": 97
     },
     "iptv_org_news": {
-      "raw": 1070,
-      "filtered": 163,
-      "queued": 134,
-      "ok": 110,
+      "raw": 1071,
+      "filtered": 164,
+      "queued": 135,
+      "ok": 113,
       "geo_kept": 0,
-      "failed": 24
+      "failed": 22
     },
     "iptv_org_documentary": {
-      "raw": 237,
+      "raw": 236,
       "filtered": 14,
       "queued": 14,
       "ok": 6,
@@ -77,10 +77,10 @@
       "failed": 8
     },
     "iptv_org_movies": {
-      "raw": 731,
-      "filtered": 176,
-      "queued": 169,
-      "ok": 84,
+      "raw": 732,
+      "filtered": 178,
+      "queued": 171,
+      "ok": 86,
       "geo_kept": 0,
       "failed": 85
     }
