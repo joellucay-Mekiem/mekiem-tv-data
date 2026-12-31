@@ -1,33 +1,88 @@
 {
-  "updated_at_utc": "2026-12-31T02:50:20Z",
-  "total_checked": 371,
-  "kept_total": 319,
+  "updated_at_utc": "2026-12-31T03:29:57Z",
+  "mode": "local_cl",
+  "total_checked": 1493,
+  "kept_total": 1166,
   "counts": {
-    "OK": 307,
-    "GEO_403": 9,
-    "NOT_FOUND": 25,
-    "TIMEOUT": 13,
-    "INVALID_HLS": 0,
-    "ERROR": 17
+    "OK": 1166,
+    "GEO_403": 94,
+    "NOT_FOUND": 86,
+    "TIMEOUT": 34,
+    "INVALID_HLS": 1,
+    "ERROR": 112
   },
   "sources": {
     "free_tv_chile": {
-      "fetched": 26,
+      "raw": 26,
+      "filtered": 26,
       "queued": 26,
       "ok": 18,
-      "geo_kept": 3
+      "geo_kept": 0,
+      "failed": 8
+    },
+    "orieus_chile": {
+      "raw": 23,
+      "filtered": 23,
+      "queued": 19,
+      "ok": 15,
+      "geo_kept": 0,
+      "failed": 4
     },
     "iptv_org_cl": {
-      "fetched": 224,
-      "queued": 215,
-      "ok": 178,
-      "geo_kept": 9
+      "raw": 224,
+      "filtered": 224,
+      "queued": 214,
+      "ok": 175,
+      "geo_kept": 0,
+      "failed": 39
+    },
+    "m3u_cl": {
+      "raw": 373,
+      "filtered": 373,
+      "queued": 251,
+      "ok": 210,
+      "geo_kept": 0,
+      "failed": 41
     },
     "alplox_json_teles": {
-      "fetched": 195,
-      "queued": 130,
-      "ok": 111,
-      "geo_kept": 0
+      "raw": 253,
+      "filtered": 213,
+      "queued": 107,
+      "ok": 89,
+      "geo_kept": 0,
+      "failed": 18
+    },
+    "tdtchannels": {
+      "raw": 566,
+      "filtered": 566,
+      "queued": 559,
+      "ok": 459,
+      "geo_kept": 0,
+      "failed": 100
+    },
+    "iptv_org_news": {
+      "raw": 1070,
+      "filtered": 163,
+      "queued": 134,
+      "ok": 110,
+      "geo_kept": 0,
+      "failed": 24
+    },
+    "iptv_org_documentary": {
+      "raw": 237,
+      "filtered": 14,
+      "queued": 14,
+      "ok": 6,
+      "geo_kept": 0,
+      "failed": 8
+    },
+    "iptv_org_movies": {
+      "raw": 731,
+      "filtered": 176,
+      "queued": 169,
+      "ok": 84,
+      "geo_kept": 0,
+      "failed": 85
     }
   }
 }

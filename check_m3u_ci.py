@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Health-check automatizado para GitHub Actions (Mekiem TV Data).
+"""Health-check curado para Mekiem TV Data (ejecución local desde Chile y GitHub Actions).
 
-Revisa las fuentes públicas legales definidas en sources_config.json (excluyendo
-la propia lista generada), elimina enlaces muertos (404, timeout, no-HLS) y
-CONSERVA los canales que responden 401/403 o vienen marcados como GEO (Ⓖ),
-porque los runners de GitHub Actions corren fuera de Chile.
+Revisa fuentes públicas legales definidas en sources_config.json (excluyendo
+la propia lista generada), filtra categorías globales a señales relevantes para
+Chile / España / LATAM / español, descarta URLs con placeholders literales
+(p. ej. [DEVICE_ID], [IP]), deduplica URLs triviales (?PlaylistM3UCL), y:
+  - En ejecución LOCAL (Chile): conserva estrictamente los canales OK (200/206 + HLS válido).
+  - En GITHUB_ACTIONS=true (EE. UU./EU): conserva OK + señales chilenas marcadas GEO/403
+    para no perder canales chilenos geobloqueados al verificar desde fuera de Chile.
 """
 
 from __future__ import annotations
@@ -12,6 +15,7 @@ from __future__ import annotations
 import concurrent.futures
 import datetime as dt
 import json
+import os
 import pathlib
 import re
 import ssl
@@ -28,19 +32,62 @@ OUT_STATUS = ROOT / "status.json"
 
 DEFAULT_UA = "VLC/3.0.24 LibVLC/3.0.24"
 TIMEOUT_S = 5.0
-WORKERS = 20
+WORKERS = 24
 ATTR_RE = re.compile(r'([a-zA-Z0-9_-]+)="([^"]*)"')
+PLACEHOLDER_RE = re.compile(r"\[(?:DEVICE_ID|IP|UA|IFA_TYPE|APP_BUNDLE|LMT|DNS|US_PRIVACY|CACHEBUST)\]", re.IGNORECASE)
 GEO_MARKER = "Ⓖ"
+
+TARGET_ROLES = {
+    "primary_chile_hd",
+    "chile_curated",
+    "chile_extended",
+    "chile_backup",
+    "chile_cultural_university",
+    "spain_tdt",
+    "news_global",
+    "documentary_global",
+    "movies_global",
+}
+
+SPANISH_COUNTRIES = {
+    "CL", "ES", "AR", "MX", "CO", "PE", "UY", "EC", "BO", "PY", "VE",
+    "CR", "PA", "DO", "GT", "HN", "SV", "NI", "CU", "PR",
+}
+
+SPANISH_KEYWORDS = (
+    "español", "espanol", "spanish", "latino", "latam", "chile", "tvn",
+    "canal 13", "mega", "chilevision", "chilevisión", "dw español",
+    "rtve", "euronews", "france 24", "noticias", "noticiero", "24 horas",
+    "telesur", "cine", "documental", "cultura", "tv senado", "biobio",
+    "bio bio", "uchile", "utalca", "tvu", "tv+", "meganoticias", "t13",
+)
+
+GROUP_BY_CATEGORY_HINT = {
+    "NOTICIAS": "Noticias",
+    "DOCUMENTALES": "Documentales",
+    "CINE_GRATIS": "Cine Gratis",
+}
+
+CHILE_ROLES = {
+    "primary_chile_hd",
+    "chile_curated",
+    "chile_extended",
+    "chile_backup",
+}
 
 
 @dataclass
 class Entry:
     source_id: str
+    role: str
     priority: int
     country_hint: str
+    category_hint: str
     extinf: str
     extra_lines: List[str]
     name: str
+    group: str
+    tvg_id: str
     url: str
     user_agent: Optional[str] = None
     referrer: Optional[str] = None
@@ -58,11 +105,44 @@ def find_title_comma(line: str) -> int:
     return line.rfind(",")
 
 
-def parse_m3u(content: str, source_id: str, priority: int, country_hint: str) -> List[Entry]:
+def canonical_url(url: str) -> str:
+    """Normaliza parámetros triviales (como ?PlaylistM3UCL) para deduplicar."""
+    cleaned = re.sub(r"([?&])PlaylistM3UCL(?:&|$)", r"\1", url.strip(), flags=re.IGNORECASE)
+    return cleaned.rstrip("?&").lower()
+
+
+def is_spanish_relevant(entry: Entry) -> bool:
+    if entry.country_hint in SPANISH_COUNTRIES:
+        return True
+    low_id = entry.tvg_id.lower()
+    for cc in SPANISH_COUNTRIES:
+        tag = f".{cc.lower()}"
+        if low_id.endswith(tag) or f"{tag}@" in low_id:
+            return True
+    low_name = entry.name.lower()
+    for cc in SPANISH_COUNTRIES:
+        if f"[{cc}]" in entry.name.upper():
+            return True
+    low_group = entry.group.lower()
+    return any(kw in low_name or kw in low_group for kw in SPANISH_KEYWORDS)
+
+
+def inject_attr(extinf: str, attr_name: str, attr_value: str) -> str:
+    if not attr_value or f'{attr_name.lower()}="' in extinf.lower():
+        return extinf
+    comma = find_title_comma(extinf)
+    if comma >= 0:
+        return f'{extinf[:comma]} {attr_name}="{attr_value}"{extinf[comma:]}'
+    return extinf
+
+
+def parse_m3u(content: str, source_id: str, role: str, priority: int, country_hint: str, category_hint: str) -> List[Entry]:
     entries: List[Entry] = []
     extinf: Optional[str] = None
     extra: List[str] = []
     name = ""
+    group = ""
+    tvg_id = ""
     ua: Optional[str] = None
     ref: Optional[str] = None
 
@@ -80,7 +160,9 @@ def parse_m3u(content: str, source_id: str, priority: int, country_hint: str) ->
             meta = line[8:comma] if comma >= 0 else line[8:]
             title = line[comma + 1 :].strip() if comma >= 0 else ""
             attrs = {m.group(1).lower(): m.group(2).strip() for m in ATTR_RE.finditer(meta)}
-            name = title or attrs.get("tvg-name", "") or attrs.get("tvg-id", "") or "Sin nombre"
+            group = attrs.get("group-title", "")
+            tvg_id = attrs.get("tvg-id", "")
+            name = title or attrs.get("tvg-name", "") or tvg_id or "Sin nombre"
         elif low.startswith("#extvlcopt:") and extinf is not None:
             extra.append(line)
             opt = line[11:].strip()
@@ -95,21 +177,27 @@ def parse_m3u(content: str, source_id: str, priority: int, country_hint: str) ->
         elif low.startswith("#"):
             continue
         elif low.startswith(("http://", "https://")) and extinf is not None:
-            # Ensure country hint propagates to entries missing tvg-country
-            fixed_extinf = extinf
-            if country_hint and 'tvg-country="' not in extinf.lower():
-                comma = find_title_comma(extinf)
-                if comma >= 0:
-                    fixed_extinf = f'{extinf[:comma]} tvg-country="{country_hint}"{extinf[comma:]}'
+            if PLACEHOLDER_RE.search(line):
+                extinf = None
+                extra = []
+                continue
+            fixed = inject_attr(extinf, "tvg-country", country_hint)
+            if not group and category_hint in GROUP_BY_CATEGORY_HINT:
+                group = GROUP_BY_CATEGORY_HINT[category_hint]
+                fixed = inject_attr(fixed, "group-title", group)
             is_geo = GEO_MARKER in name or "geo-blocked" in name.lower()
             entries.append(
                 Entry(
                     source_id=source_id,
+                    role=role,
                     priority=priority,
                     country_hint=country_hint,
-                    extinf=fixed_extinf,
+                    category_hint=category_hint,
+                    extinf=fixed,
                     extra_lines=extra,
                     name=name,
+                    group=group,
+                    tvg_id=tvg_id,
                     url=line,
                     user_agent=ua,
                     referrer=ref,
@@ -167,65 +255,89 @@ def check_one(entry: Entry, ssl_ctx: ssl.SSLContext) -> tuple[Entry, str, Option
 
 
 def main() -> int:
+    is_ci = os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+    mode = "GITHUB_ACTIONS (OK + GEO chileno)" if is_ci else "LOCAL/CHILE (solo OK)"
+    print(f"Modo de ejecución: {mode}")
+
     cfg = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-    # Only check reliable Chile/curated public sources in CI so runtime stays fast (< 2 min)
-    target_roles = {"primary_chile_hd", "chile_extended", "chile_cultural_university"}
     sources = [
         s for s in cfg.get("channel_sources", [])
-        if s.get("role") in target_roles and s.get("url", "").startswith("http")
+        if s.get("role") in TARGET_ROLES and s.get("url", "").startswith("http")
     ]
 
     all_entries: List[Entry] = []
-    seen_urls = set()
+    seen_canon = set()
     source_stats: Dict[str, Dict[str, int]] = {}
 
     for src in sorted(sources, key=lambda x: x.get("priority", 99)):
         sid = src["id"]
+        role = src.get("role", "")
+        country_hint = src.get("country_hint", "")
+        category_hint = src.get("category_hint", "")
         try:
             text = fetch_text(src["url"])
-            parsed = parse_m3u(text, sid, int(src.get("priority", 99)), src.get("country_hint", ""))
-            # Keep Chilean / Spanish-tagged entries from multi-country repos like Alplox
-            if sid == "alplox_json_teles":
-                parsed = [
-                    e for e in parsed
-                    if "[CL]" in e.name or "[ES]" in e.name or "[AR]" in e.name or "chile" in e.extinf.lower()
-                ]
+            parsed = parse_m3u(text, sid, role, int(src.get("priority", 99)), country_hint, category_hint)
+            raw_count = len(parsed)
+
+            # Pre-filter global/multi-country lists to CL/ES/LATAM/Spanish before probing
+            if role in {"chile_cultural_university", "news_global", "documentary_global", "movies_global"}:
+                parsed = [e for e in parsed if is_spanish_relevant(e)]
+
             added = 0
             for e in parsed:
-                if e.url not in seen_urls:
-                    seen_urls.add(e.url)
+                key = canonical_url(e.url)
+                if key not in seen_canon:
+                    seen_canon.add(key)
                     all_entries.append(e)
                     added += 1
-            source_stats[sid] = {"fetched": len(parsed), "queued": added, "ok": 0, "geo_kept": 0}
-            print(f"[{sid}] {len(parsed)} leídas, {added} únicas en cola")
+
+            source_stats[sid] = {
+                "raw": raw_count,
+                "filtered": len(parsed),
+                "queued": added,
+                "ok": 0,
+                "geo_kept": 0,
+                "failed": 0,
+            }
+            print(f"[{sid}] {raw_count} leídas -> {len(parsed)} relevantes -> {added} únicas en cola")
         except Exception as exc:
             print(f"[{sid}] ERROR descargando: {exc}")
-            source_stats[sid] = {"fetched": 0, "queued": 0, "ok": 0, "geo_kept": 0}
+            source_stats[sid] = {"raw": 0, "filtered": 0, "queued": 0, "ok": 0, "geo_kept": 0, "failed": 0, "error": str(exc)[:120]}  # type: ignore[dict-item]
 
+    print(f"\nVerificando {len(all_entries)} URLs únicas ({WORKERS} hilos, timeout {TIMEOUT_S:.1f}s)...")
     ssl_ctx = ssl.create_default_context()
     counts = {"OK": 0, "GEO_403": 0, "NOT_FOUND": 0, "TIMEOUT": 0, "INVALID_HLS": 0, "ERROR": 0}
     kept: List[tuple[Entry, str, int]] = []
+    done = 0
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
         futs = [pool.submit(check_one, e, ssl_ctx) for e in all_entries]
         for fut in concurrent.futures.as_completed(futs):
             entry, status, _code, ms = fut.result()
             counts[status] = counts.get(status, 0) + 1
+            done += 1
             if status == "OK":
-                kept.append((entry, status, ms))
+                kept.append((entry, "OK", ms))
                 source_stats[entry.source_id]["ok"] += 1
-            elif status == "GEO_403" or entry.is_geo_hint:
-                # Preserve GEO/403 channels since GitHub Actions runs outside Chile
+            elif is_ci and entry.role in CHILE_ROLES and (status == "GEO_403" or entry.is_geo_hint):
                 kept.append((entry, "GEO", ms))
                 source_stats[entry.source_id]["geo_kept"] += 1
+            else:
+                source_stats[entry.source_id]["failed"] += 1
+            if done % 50 == 0 or done == len(all_entries):
+                print(
+                    f"\rProgreso: {done}/{len(all_entries)} | OK: {counts['OK']} | 403: {counts['GEO_403']} | "
+                    f"404: {counts['NOT_FOUND']} | Timeout: {counts['TIMEOUT']} | Error: {counts['ERROR'] + counts['INVALID_HLS']}",
+                    end="",
+                    flush=True,
+                )
 
-    # Preserve priority order then latency
     kept.sort(key=lambda item: (item[0].priority, 0 if item[1] == "OK" else 1, item[2]))
 
     now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     lines = [
         "#EXTM3U",
-        f"# Mekiem TV - canales_probados.m3u (generado automáticamente {now_iso})",
+        f"# Mekiem TV - canales_probados.m3u ({now_iso} | modo={ 'ci' if is_ci else 'local_cl' })",
     ]
     for entry, status, _ms in kept:
         extinf = entry.extinf
@@ -238,13 +350,14 @@ def main() -> int:
     OUT_M3U.write_text("\n".join(lines) + "\n", encoding="utf-8")
     summary = {
         "updated_at_utc": now_iso,
+        "mode": "ci" if is_ci else "local_cl",
         "total_checked": len(all_entries),
         "kept_total": len(kept),
         "counts": counts,
         "sources": source_stats,
     }
     OUT_STATUS.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"\nListo: {len(kept)}/{len(all_entries)} conservados -> {OUT_M3U.name}")
+    print(f"\n\nListo: {len(kept)}/{len(all_entries)} conservados -> {OUT_M3U.name}")
     print(json.dumps(counts, ensure_ascii=False))
     return 0
 

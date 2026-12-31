@@ -1,7 +1,7 @@
 {
-  "schema_version": 3,
-  "updated_at": "2026-12-30",
-  "notes": "Configuración remota oficial para Mekiem TV. Solo consume URLs directas públicas y legales desde el dispositivo cliente.",
+  "schema_version": 4,
+  "updated_at": "2026-12-31",
+  "notes": "Configuración remota oficial para Mekiem TV. Solo 'mekiem_verified' (canales_probados.m3u) viene activa por defecto para mostrar únicamente canales probados y activos.",
   "channel_sources": [
     {
       "id": "mekiem_verified",
@@ -14,14 +14,14 @@
       "category_hint": "",
       "url": "https://raw.githubusercontent.com/joellucay-Mekiem/mekiem-tv-data/main/canales_probados.m3u",
       "repo_url": "https://github.com/joellucay-Mekiem/mekiem-tv-data",
-      "license_note": "Índice curado automáticamente con señales abiertas de Free-TV, iptv-org y Alplox"
+      "license_note": "Índice curado con señales abiertas verificadas de Free-TV, Orieus, iptv-org, M3U.CL, Alplox y TDTChannels"
     },
     {
       "id": "free_tv_chile",
       "name": "Free-TV/IPTV (Chile HD)",
       "role": "primary_chile_hd",
       "priority": 2,
-      "enabled": true,
+      "enabled": false,
       "type": "m3u8",
       "country_hint": "CL",
       "category_hint": "",
@@ -31,11 +31,24 @@
       "license_note": "Sin archivo LICENSE estándar (revisar repo)"
     },
     {
+      "id": "orieus_chile",
+      "name": "Orieus-lesauce — Chile",
+      "role": "chile_curated",
+      "priority": 3,
+      "enabled": false,
+      "type": "m3u",
+      "country_hint": "CL",
+      "category_hint": "",
+      "url": "https://raw.githubusercontent.com/Orieus-lesauce/iptv-chile/refs/heads/main/CL.m3u",
+      "repo_url": "https://github.com/Orieus-lesauce/iptv-chile",
+      "license_note": "Compilación comunitaria de canales nacionales de Chile"
+    },
+    {
       "id": "iptv_org_cl",
       "name": "iptv-org — Chile",
       "role": "chile_extended",
-      "priority": 3,
-      "enabled": true,
+      "priority": 4,
+      "enabled": false,
       "type": "m3u",
       "country_hint": "CL",
       "category_hint": "",
@@ -44,11 +57,23 @@
       "license_note": "Unlicense (dominio público)"
     },
     {
+      "id": "m3u_cl",
+      "name": "M3U.CL — Chile",
+      "role": "chile_backup",
+      "priority": 5,
+      "enabled": false,
+      "type": "m3u",
+      "country_hint": "CL",
+      "category_hint": "",
+      "url": "https://m3u.cl/lista/CL.m3u",
+      "license_note": "Sin repositorio GitHub open source ni licencia explícita verificada"
+    },
+    {
       "id": "alplox_json_teles",
       "name": "Alplox/json-teles",
       "role": "chile_cultural_university",
-      "priority": 4,
-      "enabled": true,
+      "priority": 6,
+      "enabled": false,
       "type": "m3u",
       "country_hint": "",
       "category_hint": "",
@@ -58,11 +83,24 @@
       "license_note": "Proyecto abierto con archivo LICENSE propio"
     },
     {
+      "id": "tdtchannels",
+      "name": "TDTChannels (España TDT)",
+      "role": "spain_tdt",
+      "priority": 7,
+      "enabled": false,
+      "type": "m3u8",
+      "country_hint": "ES",
+      "category_hint": "",
+      "url": "https://www.tdtchannels.com/lists/tv.m3u8",
+      "repo_url": "https://github.com/laquay/tdtchannels",
+      "license_note": "Apache-2.0 (repo); uso de listas sujeto al aviso legal de tdtchannels.com"
+    },
+    {
       "id": "iptv_org_news",
       "name": "iptv-org — Noticias 24/7",
       "role": "news_global",
-      "priority": 5,
-      "enabled": true,
+      "priority": 8,
+      "enabled": false,
       "type": "m3u",
       "country_hint": "",
       "category_hint": "NOTICIAS",
@@ -74,8 +112,8 @@
       "id": "iptv_org_documentary",
       "name": "iptv-org — Documentales",
       "role": "documentary_global",
-      "priority": 6,
-      "enabled": true,
+      "priority": 9,
+      "enabled": false,
       "type": "m3u",
       "country_hint": "",
       "category_hint": "DOCUMENTALES",
@@ -87,8 +125,8 @@
       "id": "iptv_org_movies",
       "name": "iptv-org — Cine Gratis",
       "role": "movies_global",
-      "priority": 7,
-      "enabled": true,
+      "priority": 10,
+      "enabled": false,
       "type": "m3u",
       "country_hint": "",
       "category_hint": "CINE_GRATIS",
@@ -100,7 +138,7 @@
       "id": "iptv_org_spa",
       "name": "iptv-org — Español",
       "role": "spanish_general",
-      "priority": 8,
+      "priority": 11,
       "enabled": false,
       "type": "m3u",
       "country_hint": "",
@@ -108,18 +146,6 @@
       "url": "https://iptv-org.github.io/iptv/languages/spa.m3u",
       "repo_url": "https://github.com/iptv-org/iptv",
       "license_note": "Unlicense (dominio público)"
-    },
-    {
-      "id": "m3u_cl",
-      "name": "M3U.CL — Chile",
-      "role": "chile_backup_optional",
-      "priority": 9,
-      "enabled": false,
-      "type": "m3u",
-      "country_hint": "CL",
-      "category_hint": "",
-      "url": "https://www.m3u.cl/lista/CL.m3u",
-      "license_note": "Sin repositorio GitHub open source ni licencia explícita verificada"
     }
   ],
   "companion_legal_apps": [
