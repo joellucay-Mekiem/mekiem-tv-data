@@ -1,0 +1,37 @@
+name: Verificar canales IPTV legales
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-playlists:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run health check
+        run: python check_m3u_ci.py
+
+      - name: Commit updated playlist if changed
+        run: |
+          if git diff --quiet canales_probados.m3u status.json 2>/dev/null && [ -n "$(git ls-files canales_probados.m3u)" ]; then
+            echo "Sin cambios en canales_probados.m3u ni status.json"
+            exit 0
+          fi
+          git config user.name "mekiem-tv-bot"
+          git config user.email "mekiem-tv-bot@users.noreply.github.com"
+          git add canales_probados.m3u status.json
+          git diff --cached --quiet && echo "Nada nuevo para commit" && exit 0
+          git commit -m "chore: actualizar canales_probados.m3u ($(date -u +%Y-%m-%d_%H:%MZ))"
+          git push

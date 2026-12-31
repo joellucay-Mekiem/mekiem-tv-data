@@ -1,0 +1,33 @@
+{
+  "updated_at_utc": "2026-12-31T02:50:20Z",
+  "total_checked": 371,
+  "kept_total": 319,
+  "counts": {
+    "OK": 307,
+    "GEO_403": 9,
+    "NOT_FOUND": 25,
+    "TIMEOUT": 13,
+    "INVALID_HLS": 0,
+    "ERROR": 17
+  },
+  "sources": {
+    "free_tv_chile": {
+      "fetched": 26,
+      "queued": 26,
+      "ok": 18,
+      "geo_kept": 3
+    },
+    "iptv_org_cl": {
+      "fetched": 224,
+      "queued": 215,
+      "ok": 178,
+      "geo_kept": 9
+    },
+    "alplox_json_teles": {
+      "fetched": 195,
+      "queued": 130,
+      "ok": 111,
+      "geo_kept": 0
+    }
+  }
+}

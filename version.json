@@ -1,0 +1,8 @@
+{
+  "versionCode": 2,
+  "versionName": "1.0.1",
+  "apkUrl": "https://github.com/joellucay-Mekiem/mekiem-tv-data/releases/download/v1.0.1/MekiemTV-v1.0.1-release.apk",
+  "sha256": "39b7be2f6e3e88cfcd18232fff3bbcd34a5bb482af449110b5be5a5b7f6c3c92",
+  "changelog": "Actualización remota de canales (sources_config.json + canales_probados.m3u), botón Actualizar app con verificación SHA-256, clasificación de Peliculas y listas personalizadas sin bloqueo del filtro de idioma.",
+  "publishedAt": "2026-12-30"
+}

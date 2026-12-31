@@ -1,0 +1,131 @@
+{
+  "schema_version": 3,
+  "updated_at": "2026-12-30",
+  "notes": "Configuración remota oficial para Mekiem TV. Solo consume URLs directas públicas y legales desde el dispositivo cliente.",
+  "channel_sources": [
+    {
+      "id": "mekiem_verified",
+      "name": "Mekiem Probados (Auto-check)",
+      "role": "verified_cloud",
+      "priority": 1,
+      "enabled": true,
+      "type": "m3u",
+      "country_hint": "",
+      "category_hint": "",
+      "url": "https://raw.githubusercontent.com/joellucay-Mekiem/mekiem-tv-data/main/canales_probados.m3u",
+      "repo_url": "https://github.com/joellucay-Mekiem/mekiem-tv-data",
+      "license_note": "Índice curado automáticamente con señales abiertas de Free-TV, iptv-org y Alplox"
+    },
+    {
+      "id": "free_tv_chile",
+      "name": "Free-TV/IPTV (Chile HD)",
+      "role": "primary_chile_hd",
+      "priority": 2,
+      "enabled": true,
+      "type": "m3u8",
+      "country_hint": "CL",
+      "category_hint": "",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_chile.m3u8",
+      "reference_index_url": "https://github.com/Free-TV/IPTV/blob/master/lists/chile.md",
+      "repo_url": "https://github.com/free-tv/iptv",
+      "license_note": "Sin archivo LICENSE estándar (revisar repo)"
+    },
+    {
+      "id": "iptv_org_cl",
+      "name": "iptv-org — Chile",
+      "role": "chile_extended",
+      "priority": 3,
+      "enabled": true,
+      "type": "m3u",
+      "country_hint": "CL",
+      "category_hint": "",
+      "url": "https://iptv-org.github.io/iptv/countries/cl.m3u",
+      "repo_url": "https://github.com/iptv-org/iptv",
+      "license_note": "Unlicense (dominio público)"
+    },
+    {
+      "id": "alplox_json_teles",
+      "name": "Alplox/json-teles",
+      "role": "chile_cultural_university",
+      "priority": 4,
+      "enabled": true,
+      "type": "m3u",
+      "country_hint": "",
+      "category_hint": "",
+      "url": "https://raw.githubusercontent.com/Alplox/json-teles/main/channels.m3u",
+      "web_reference": "https://github.com/Alplox/la-tele",
+      "repo_url": "https://github.com/Alplox/json-teles",
+      "license_note": "Proyecto abierto con archivo LICENSE propio"
+    },
+    {
+      "id": "iptv_org_news",
+      "name": "iptv-org — Noticias 24/7",
+      "role": "news_global",
+      "priority": 5,
+      "enabled": true,
+      "type": "m3u",
+      "country_hint": "",
+      "category_hint": "NOTICIAS",
+      "url": "https://iptv-org.github.io/iptv/categories/news.m3u",
+      "repo_url": "https://github.com/iptv-org/iptv",
+      "license_note": "Unlicense (dominio público)"
+    },
+    {
+      "id": "iptv_org_documentary",
+      "name": "iptv-org — Documentales",
+      "role": "documentary_global",
+      "priority": 6,
+      "enabled": true,
+      "type": "m3u",
+      "country_hint": "",
+      "category_hint": "DOCUMENTALES",
+      "url": "https://iptv-org.github.io/iptv/categories/documentary.m3u",
+      "repo_url": "https://github.com/iptv-org/iptv",
+      "license_note": "Unlicense (dominio público)"
+    },
+    {
+      "id": "iptv_org_movies",
+      "name": "iptv-org — Cine Gratis",
+      "role": "movies_global",
+      "priority": 7,
+      "enabled": true,
+      "type": "m3u",
+      "country_hint": "",
+      "category_hint": "CINE_GRATIS",
+      "url": "https://iptv-org.github.io/iptv/categories/movies.m3u",
+      "repo_url": "https://github.com/iptv-org/iptv",
+      "license_note": "Unlicense (dominio público)"
+    },
+    {
+      "id": "iptv_org_spa",
+      "name": "iptv-org — Español",
+      "role": "spanish_general",
+      "priority": 8,
+      "enabled": false,
+      "type": "m3u",
+      "country_hint": "",
+      "category_hint": "",
+      "url": "https://iptv-org.github.io/iptv/languages/spa.m3u",
+      "repo_url": "https://github.com/iptv-org/iptv",
+      "license_note": "Unlicense (dominio público)"
+    },
+    {
+      "id": "m3u_cl",
+      "name": "M3U.CL — Chile",
+      "role": "chile_backup_optional",
+      "priority": 9,
+      "enabled": false,
+      "type": "m3u",
+      "country_hint": "CL",
+      "category_hint": "",
+      "url": "https://www.m3u.cl/lista/CL.m3u",
+      "license_note": "Sin repositorio GitHub open source ni licencia explícita verificada"
+    }
+  ],
+  "companion_legal_apps": [
+    { "name": "Pluto TV", "package_name": "tv.pluto.android", "region": "CL", "note": "+100 canales gratis y Chilevisión en vivo sin cuenta" },
+    { "name": "Mercado Play", "package_name": "com.mercadolibre", "region": "CL/LATAM", "note": "Cine y series gratis sin cuenta" },
+    { "name": "Ondamedia", "package_name": "cl.ondamedia.app", "region": "CL", "note": "Cine y documentales de Chile · RUT" },
+    { "name": "YouTube", "package_name": "com.google.android.youtube.tv", "fallback_package": "com.google.android.youtube", "region": "Global", "note": "Noticias y transmisiones oficiales en vivo" }
+  ]
+}

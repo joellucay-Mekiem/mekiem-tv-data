@@ -1,0 +1,8 @@
+*.jks
+*.keystore
+*keystore*.txt
+*.properties
+*.apk
+__pycache__/
+*.pyc
+.DS_Store
