@@ -1,15 +1,15 @@
 {
-  "updated_at_utc": "2027-01-01T12:46:54Z",
+  "updated_at_utc": "2027-01-02T00:45:44Z",
   "mode": "ci",
   "total_checked": 1497,
-  "kept_total": 1161,
+  "kept_total": 1172,
   "counts": {
-    "OK": 1126,
-    "GEO_403": 127,
-    "NOT_FOUND": 85,
-    "TIMEOUT": 40,
-    "INVALID_HLS": 4,
-    "ERROR": 115
+    "OK": 1134,
+    "GEO_403": 107,
+    "NOT_FOUND": 88,
+    "TIMEOUT": 51,
+    "INVALID_HLS": 3,
+    "ERROR": 114
   },
   "sources": {
     "free_tv_chile": {
@@ -32,17 +32,17 @@
       "raw": 224,
       "filtered": 224,
       "queued": 214,
-      "ok": 177,
-      "geo_kept": 5,
-      "failed": 32
+      "ok": 171,
+      "geo_kept": 10,
+      "failed": 33
     },
     "m3u_cl": {
       "raw": 373,
       "filtered": 373,
       "queued": 251,
-      "ok": 194,
-      "geo_kept": 17,
-      "failed": 40
+      "ok": 186,
+      "geo_kept": 15,
+      "failed": 50
     },
     "alplox_json_teles": {
       "raw": 253,
@@ -56,20 +56,20 @@
       "raw": 566,
       "filtered": 566,
       "queued": 559,
-      "ok": 442,
+      "ok": 466,
       "geo_kept": 0,
-      "failed": 117
+      "failed": 93
     },
     "iptv_org_news": {
-      "raw": 1071,
+      "raw": 1066,
       "filtered": 164,
       "queued": 135,
-      "ok": 110,
+      "ok": 112,
       "geo_kept": 0,
-      "failed": 25
+      "failed": 23
     },
     "iptv_org_documentary": {
-      "raw": 237,
+      "raw": 230,
       "filtered": 14,
       "queued": 14,
       "ok": 5,
@@ -77,12 +77,12 @@
       "failed": 9
     },
     "iptv_org_movies": {
-      "raw": 733,
+      "raw": 725,
       "filtered": 179,
       "queued": 172,
-      "ok": 86,
+      "ok": 82,
       "geo_kept": 0,
-      "failed": 86
+      "failed": 90
     }
   }
 }
